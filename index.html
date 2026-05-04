@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AURUM Fine Dining — A Michelin-starred culinary experience in Mumbai. Reserve your table today." />
+  <title>AURUM — Michelin Starred Fine Dining</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ─── CURSOR ─────────────────────────────────────────── -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ─── BACK TO TOP ───────────────────────────────────── -->
+<button id="backToTop" aria-label="Back to top">↑</button>
+
+<!-- ═══════════════════════════════════════════════════════
+     OWNER LOGIN OVERLAY
+═══════════════════════════════════════════════════════ -->
+<div id="loginOverlay" class="login-overlay hidden">
+  <div class="login-box">
+    <button class="login-close" id="loginClose">✕</button>
+    <div class="login-logo">AURUM</div>
+    <div class="login-subtitle">Owner &amp; Management Portal</div>
+    <div class="login-divider"></div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input type="text" class="form-input" id="loginUser" placeholder="owner" autocomplete="off"/>
+    </div>
+    <div class="form-group" style="margin-top:1.2rem;">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="loginPass" placeholder="••••••••" />
+    </div>
+    <div class="form-err" id="loginErr" style="margin-top:.6rem;"></div>
+    <button class="btn-primary" id="loginBtn" style="width:100%;margin-top:2rem;"><span>Access Dashboard</span></button>
+    <div class="login-hint">Demo credentials: <strong>owner</strong> / <strong>aurum2025</strong></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     ADMIN DASHBOARD
+═══════════════════════════════════════════════════════ -->
+<div id="adminDashboard" class="admin-dashboard hidden">
+  <div class="admin-sidebar">
+    <div class="admin-logo">AURUM<span>Admin</span></div>
+    <nav class="admin-nav">
+      <a href="#" class="admin-nav-item active" data-tab="overview"><span class="admin-nav-icon">◈</span>Overview</a>
+      <a href="#" class="admin-nav-item" data-tab="reservations"><span class="admin-nav-icon">📋</span>Reservations</a>
+      <a href="#" class="admin-nav-item" data-tab="tables"><span class="admin-nav-icon">🪑</span>Table Map</a>
+      <a href="#" class="admin-nav-item" data-tab="waitlist"><span class="admin-nav-icon">⏳</span>Waitlist</a>
+      <a href="#" class="admin-nav-item" data-tab="analytics"><span class="admin-nav-icon">📊</span>Analytics</a>
+    </nav>
+    <button class="admin-logout" id="adminLogout">← Exit Dashboard</button>
+  </div>
+
+  <div class="admin-main">
+    <div class="admin-header">
+      <div>
+        <div class="admin-greeting" id="adminGreeting">Good evening, Owner</div>
+        <div class="admin-date" id="adminDate"></div>
+      </div>
+      <div class="admin-header-actions">
+        <div class="admin-status-badge">● Live</div>
+        <button class="btn-outline btn-sm" id="exportBtn"><span>Export CSV</span></button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div class="admin-tab-content active" id="tab-overview">
+      <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+          <div class="stat-icon">🍽️</div>
+          <div class="stat-val" id="statToday">0</div>
+          <div class="stat-lbl">Today's Covers</div>
+          <div class="stat-sub" id="statTodaySub"></div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-val" id="statTotal">0</div>
+          <div class="stat-lbl">Total Reservations</div>
+          <div class="stat-sub">All time</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-val" id="statWaitlist">0</div>
+          <div class="stat-lbl">Waitlisted Guests</div>
+          <div class="stat-sub">Pending confirmation</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val" id="statRevenue">₹0</div>
+          <div class="stat-lbl">Est. Revenue Today</div>
+          <div class="stat-sub">Avg ₹4,200/cover</div>
+        </div>
+      </div>
+
+      <!-- Table Heatmap -->
+      <div class="admin-card">
+        <div class="admin-card-title">Tonight's Table Occupancy</div>
+        <div class="table-heatmap" id="tableHeatmap"></div>
+        <div class="heatmap-legend">
+          <span class="legend-dot dot-free"></span>Available
+          <span class="legend-dot dot-booked" style="margin-left:1.5rem;"></span>Booked
+          <span class="legend-dot dot-vip" style="margin-left:1.5rem;"></span>VIP / Private
+        </div>
+      </div>
+
+      <!-- Recent Reservations -->
+      <div class="admin-card">
+        <div class="admin-card-title">Recent Reservations</div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="recentTable">
+            <thead>
+              <tr><th>Guest</th><th>Date</th><th>Time</th><th>Guests</th><th>Occasion</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="recentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESERVATIONS TAB -->
+    <div class="admin-tab-content" id="tab-reservations">
+      <div class="admin-card">
+        <div class="admin-card-title" style="display:flex;align-items:center;justify-content:space-between;">
+          All Reservations
+          <div style="display:flex;gap:1rem;align-items:center;">
+            <input type="text" class="form-input" id="searchRes" placeholder="Search guest…" style="width:200px;padding:.5rem 1rem;font-size:.85rem;" />
+            <select class="form-select" id="filterStatus" style="padding:.5rem 1rem;font-size:.85rem;">
+              <option value="all">All Status</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="pending">Pending</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="allResTable">
+            <thead>
+              <tr><th>Guest</th><th>Contact</th><th>Date</th><th>Time</th><th>Guests</th><th>Occasion</th><th>Special Req.</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="allResTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE MAP TAB -->
+    <div class="admin-tab-content" id="tab-tables">
+      <div class="admin-card">
+        <div class="admin-card-title">Interactive Table Map — Ground Floor</div>
+        <div class="floor-plan" id="floorPlan"></div>
+      </div>
+    </div>
+
+    <!-- WAITLIST TAB -->
+    <div class="admin-tab-content" id="tab-waitlist">
+      <div class="admin-card">
+        <div class="admin-card-title">Waitlist Management</div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="waitlistTable">
+            <thead>
+              <tr><th>Guest</th><th>Contact</th><th>Requested Date</th><th>Guests</th><th>Joined At</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="waitlistTableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="waitlistEmpty" style="display:none;">
+          <div style="font-size:2rem;margin-bottom:.5rem;">✦</div>
+          No guests currently on the waitlist.
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS TAB -->
+    <div class="admin-tab-content" id="tab-analytics">
+      <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+          <div class="stat-icon">📈</div>
+          <div class="stat-val">94%</div>
+          <div class="stat-lbl">Occupancy Rate</div>
+          <div class="stat-sub">This month</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-val">4.9</div>
+          <div class="stat-lbl">Avg. Rating</div>
+          <div class="stat-sub">Based on 312 reviews</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="stat-icon">🔄</div>
+          <div class="stat-val">68%</div>
+          <div class="stat-lbl">Return Guests</div>
+          <div class="stat-sub">Visited 2+ times</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-val">2.4h</div>
+          <div class="stat-lbl">Avg. Dining Duration</div>
+          <div class="stat-sub">Tasting menu: 3.1h</div>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-title">Popular Time Slots This Week</div>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-title">Occasion Breakdown</div>
+        <div class="occasion-bars" id="occasionBars"></div>
+      </div>
+    </div>
+
+  </div><!-- /admin-main -->
+</div><!-- /adminDashboard -->
+
+<!-- ═══════════════════════════════════════════════════════
+     TOAST NOTIFICATIONS
+═══════════════════════════════════════════════════════ -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- ─── NAVIGATION ────────────────────────────────────── -->
+<nav id="navbar">
+  <div class="nav-logo">AURUM<span> RESTAURANT</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#chefs">Chefs</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#reservation" class="nav-reserve">Reserve a Table</a></li>
+    <li><a href="#" class="nav-owner" id="ownerLoginBtn">Owner Login</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ─── MOBILE MENU ───────────────────────────────────── -->
+<div id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#about">Our Story</a>
+  <a href="#menu">Menu</a>
+  <a href="#chefs">Our Chefs</a>
+  <a href="#testimonials">Reviews</a>
+  <a href="#contact">Contact</a>
+  <a href="#reservation">Reserve a Table</a>
+  <a href="#" id="mobileOwnerBtn" style="color:var(--gold);opacity:.7;font-size:.85rem;">Owner Login</a>
+</div>
+
+<!-- ─── HERO ──────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="plate-rings">
+    <div class="plate-ring"></div>
+    <div class="plate-ring"></div>
+    <div class="plate-ring"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">✦ &nbsp; Michelin Starred · Est. 2008 · Mumbai &nbsp; ✦</div>
+    <h1 class="hero-title">Where <em>Taste</em><br>Becomes Art</h1>
+    <p class="hero-subtitle">
+      <span id="heroTyping"></span><span class="typing-cursor"></span>
+    </p>
+    <div class="hero-divider"></div>
+
+    <!-- Live availability strip -->
+    <div class="availability-strip" id="availabilityStrip">
+      <div class="avail-item">
+        <span class="avail-dot green"></span>
+        <span id="availTonight">Tables available tonight</span>
+      </div>
+      <div class="avail-sep">·</div>
+      <div class="avail-item">
+        <span class="avail-dot yellow"></span>
+        <span>Weekend nearly full</span>
+      </div>
+      <div class="avail-sep">·</div>
+      <div class="avail-item">
+        <span class="avail-dot red"></span>
+        <span>Next 3 Fridays sold out</span>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <a href="#reservation" class="btn-primary"><span>Reserve a Table</span></a>
+      <a href="#menu" class="btn-outline">Explore the Menu</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ─── EXPERIENCE STRIP ──────────────────────────────── -->
+<section id="experience">
+  <div class="exp-grid">
+    <div class="exp-item reveal d1">
+      <div class="exp-icon">⭐</div>
+      <div class="exp-title">3 Michelin Stars</div>
+      <div class="exp-text">Awarded consecutively since 2014 by the Michelin Guide India</div>
+    </div>
+    <div class="exp-item reveal d2">
+      <div class="exp-icon">🍷</div>
+      <div class="exp-title">800+ Rare Wines</div>
+      <div class="exp-text">An unrivalled cellar curated across three decades of collecting</div>
+    </div>
+    <div class="exp-item reveal d3">
+      <div class="exp-icon">👨‍🍳</div>
+      <div class="exp-title">12 Master Chefs</div>
+      <div class="exp-text">Trained across Paris, Tokyo, New York, and Copenhagen</div>
+    </div>
+    <div class="exp-item reveal d4">
+      <div class="exp-icon">🌿</div>
+      <div class="exp-title">Farm-to-Table</div>
+      <div class="exp-text">All produce sourced daily from our partner farms and artisans</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ABOUT ─────────────────────────────────────────── -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-image-wrap reveal-left">
+      <div class="about-img-main">
+        <div class="about-plate">🍽️</div>
+        <div class="about-img-accent">
+          <span>FINE<br>DINING<br>SINCE<br>2008</span>
+        </div>
+      </div>
+      <div class="about-badge">
+        <div class="about-badge-num">3★</div>
+        <div class="about-badge-lbl">Michelin<br>Stars</div>
+      </div>
+    </div>
+
+    <div class="reveal-right">
+      <div class="section-label">Our Heritage</div>
+      <h2 class="section-title">A Story Told<br>Through <em>Flavour</em></h2>
+      <div class="gold-line"></div>
+      <p class="section-body" style="margin-bottom:1.5rem;">
+        Born from a singular vision — to create a dining experience that transcends the ordinary — AURUM has spent over sixteen years perfecting the art of culinary storytelling. Each dish is a chapter; each ingredient, a carefully chosen word.
+      </p>
+      <p class="section-body" style="margin-bottom:2.5rem;">
+        Our philosophy is rooted in the belief that exceptional food requires exceptional ingredients, unwavering technique, and an unyielding commitment to the guest experience. Every evening at AURUM is an invitation to surrender to something truly extraordinary.
+      </p>
+      <div class="about-stats">
+        <div>
+          <span class="stat-num" data-count="16" data-suffix="+">16+</span>
+          <span class="stat-lbl">Years of Excellence</span>
+        </div>
+        <div>
+          <span class="stat-num" data-count="48">48</span>
+          <span class="stat-lbl">Signature Dishes</span>
+        </div>
+        <div>
+          <span class="stat-num" data-count="12">12</span>
+          <span class="stat-lbl">Master Chefs</span>
+        </div>
+        <div>
+          <span class="stat-num" data-count="800" data-suffix="+">800+</span>
+          <span class="stat-lbl">Wines in Cellar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider">
+  <div class="divider-line"></div>
+  <div class="divider-icon">✦</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- ─── MENU ──────────────────────────────────────────── -->
+<section id="menu">
+  <div class="menu-inner">
+    <div class="menu-header reveal">
+      <div class="section-label">Culinary Offerings</div>
+      <h2 class="section-title">The <em>Menu</em></h2>
+      <p class="section-body" style="max-width:520px; margin:1rem auto 0;">
+        A curated selection of dishes crafted with passion, precision, and the finest ingredients. All prices inclusive of taxes.
+      </p>
+      <!-- Dietary filter -->
+      <div class="dietary-filters">
+        <button class="diet-btn active" data-diet="all">All</button>
+        <button class="diet-btn" data-diet="veg">🌿 Vegetarian</button>
+        <button class="diet-btn" data-diet="gf">🌾 Gluten Free</button>
+        <button class="diet-btn" data-diet="sig">✦ Signature</button>
+      </div>
+    </div>
+
+    <div class="menu-tabs reveal">
+      <button class="tab-btn active" data-filter="all"><span>All</span></button>
+      <button class="tab-btn" data-filter="starter"><span>Starters</span></button>
+      <button class="tab-btn" data-filter="main"><span>Main Course</span></button>
+      <button class="tab-btn" data-filter="seafood"><span>Seafood</span></button>
+      <button class="tab-btn" data-filter="dessert"><span>Desserts</span></button>
+      <button class="tab-btn" data-filter="wine"><span>Wine &amp; Spirits</span></button>
+      <button class="tab-btn" data-filter="beverage"><span>Beverages</span></button>
+    </div>
+
+    <div class="specials-banner reveal">
+      <div class="specials-icon">👨‍🍳</div>
+      <div>
+        <div class="specials-title">Chef's Signature Tasting Menu — ₹14,500 per person</div>
+        <div class="specials-text">"Nine courses of pure revelation — paired with sommelier-selected wines." — Chef Jean-Pierre Moreau</div>
+      </div>
+    </div>
+
+    <div id="featuredGrid" class="menu-grid reveal">
+
+      <div class="menu-card" data-cat="starter" data-diet="veg gf">
+        <div class="menu-card-badge badge-v">V</div>
+        <div class="menu-card-bg" style="background:linear-gradient(135deg,#142010,#0a180a)">
+          <div class="food-circle" style="background:rgba(76,175,80,.07)">🥗</div>
+        </div>
+        <div class="menu-card-overlay"></div>
+        <div class="menu-card-info">
+          <div class="menu-card-cat">Vegetarian · Starter</div>
+          <div class="menu-card-name">Garden Truffle<br>Salad</div>
+          <div class="menu-card-desc">Heirloom tomatoes, shaved black truffle, aged balsamic reduction, micro herbs &amp; edible gold</div>
+          <div class="menu-card-footer">
+            <div class="menu-card-price">₹1,200</div>
+            <button class="add-to-order" data-name="Garden Truffle Salad" data-price="1200">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="seafood" data-diet="gf">
+        <div class="menu-card-badge badge-n">N</div>
+        <div class="menu-card-bg" style="background:linear-gradient(135deg,#081520,#040a14)">
+          <div class="food-circle" style="background:rgba(33,150,243,.07)">🦞</div>
+        </div>
+        <div class="menu-card-overlay"></div>
+        <div class="menu-card-info">
+          <div class="menu-card-cat">Seafood · Signature</div>
+          <div class="menu-card-name">Atlantic Lobster<br>Bisque</div>
+          <div class="menu-card-desc">Butter-poached Brittany lobster, saffron velouté, cognac cream &amp; Beluga caviar</div>
+          <div class="menu-card-footer">
+            <div class="menu-card-price">₹4,800</div>
+            <button class="add-to-order" data-name="Atlantic Lobster Bisque" data-price="4800">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="main" data-diet="gf sig">
+        <div class="menu-card-badge badge-n">N</div>
+        <div class="menu-card-bg" style="background:linear-gradient(135deg,#200808,#140404)">
+          <div class="food-circle" style="background:rgba(229,57,53,.07)">🥩</div>
+        </div>
+        <div class="menu-card-overlay"></div>
+        <div class="menu-card-info">
+          <div class="menu-card-cat">Non-Veg · Main Course</div>
+          <div class="menu-card-name">Wagyu A5<br>Tenderloin</div>
+          <div class="menu-card-desc">Japanese A5 Wagyu, bone marrow butter, heritage potato gratin, black truffle jus</div>
+          <div class="menu-card-footer">
+            <div class="menu-card-price">₹8,500</div>
+            <button class="add-to-order" data-name="Wagyu A5 Tenderloin" data-price="8500">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="main" data-diet="veg gf">
+        <div class="menu-card-badge badge-v">V</div>
+        <div class="menu-card-bg" style="background:linear-gradient(135deg,#12100a,#0c0a06)">
+          <div class="food-circle" style="background:rgba(201,168,76,.1)">🍄</div>
+        </div>
+        <div class="menu-card-overlay"></div>
+        <div class="menu-card-info">
+          <div class="menu-card-cat">Vegetarian · Main Course</div>
+          <div class="menu-card-name">Wild Mushroom<br>Risotto</div>
+          <div class="menu-card-desc">Aged Parmigiano Reggiano, wild porcini &amp; chanterelle, white wine reduction, truffle oil</div>
+          <div class="menu-card-footer">
+            <div class="menu-card-price">₹2,800</div>
+            <button class="add-to-order" data-name="Wild Mushroom Risotto" data-price="2800">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="dessert" data-diet="veg sig">
+        <div class="menu-card-badge badge-v">V</div>
+        <div class="menu-card-bg" style="background:linear-gradient(135deg,#1a0a12,#100608)">
+          <div class="food-circle" style="background:rgba(233,30,99,.07)">🍮</div>
+        </div>
+        <div class="menu-card-overlay"></div>
+        <div class="menu-card-info">
+          <div class="menu-card-cat">Vegetarian · Dessert</div>
+          <div class="menu-card-name">Valrhona Chocolate<br>Soufflé</div>
+          <div class="menu-card-desc">Dark 72% Valrhona, vanilla Chantilly, raspberry coulis &amp; 24-carat gold leaf</div>
+          <div class="menu-card-footer">
+            <div class="menu-card-price">₹1,800</div>
+            <button class="add-to-order" data-name="Valrhona Chocolate Soufflé" data-price="1800">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="wine" data-diet="">
+        <div class="menu-card-badge badge-d">W</div>
+        <div class="menu-card-bg" style="background:linear-gradient(135deg,#1a1005,#100a00)">
+          <div class="food-circle" style="background:rgba(201,168,76,.1)">🍷</div>
+        </div>
+        <div class="menu-card-overlay"></div>
+        <div class="menu-card-info">
+          <div class="menu-card-cat">Wine · Bordeaux</div>
+          <div class="menu-card-name">Château Pétrus<br>2015</div>
+          <div class="menu-card-desc">Pomerol AOC. Rich &amp; velvety with dark plum, graphite &amp; dark chocolate. 98/100 Parker</div>
+          <div class="menu-card-footer">
+            <div class="menu-card-price">₹45,000</div>
+            <button class="add-to-order" data-name="Château Pétrus 2015" data-price="45000">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Pre-order floating cart -->
+    <div id="preOrderCart" class="pre-order-cart hidden">
+      <div class="cart-header">
+        <span class="cart-title">Pre-Order <span id="cartCount">0</span> item(s)</span>
+        <button id="cartClear" class="cart-clear">Clear</button>
+      </div>
+      <div id="cartItems" class="cart-items"></div>
+      <div class="cart-total">Estimated Total: <strong id="cartTotal">₹0</strong></div>
+      <div class="cart-note">Pre-orders are added to your reservation note and reviewed by the kitchen.</div>
+      <button class="btn-primary" style="width:100%;margin-top:.8rem;" id="cartAddToRes"><span>Attach to Reservation</span></button>
+    </div>
+
+    <div class="menu-view-toggle reveal">
+      <button class="btn-outline" id="menuToggleBtn"><span>View Full Menu</span></button>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider">
+  <div class="divider-line"></div>
+  <div class="divider-icon">✦</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- ─── CHEFS ─────────────────────────────────────────── -->
+<section id="chefs">
+  <div class="chefs-inner">
+    <div class="chefs-header reveal">
+      <div class="section-label">The Artisans</div>
+      <h2 class="section-title">Meet Our <em>Master Chefs</em></h2>
+      <p class="section-body" style="max-width:480px; margin-top:.8rem;">Trained at the world's finest institutions, united by a single passion — perfection on the plate.</p>
+    </div>
+    <div class="chefs-grid">
+      <div class="chef-card reveal d1">
+        <div class="chef-img">
+          <div class="chef-avatar">👨‍🍳</div>
+          <div class="chef-overlay"></div>
+        </div>
+        <div class="chef-info">
+          <div class="chef-name">Jean-Pierre Moreau</div>
+          <div class="chef-role">Executive Head Chef</div>
+          <div class="chef-spec">3 Michelin Stars · 28 years mastery across Paris, Tokyo &amp; New York. Pioneer of Franco-Asian cuisine.</div>
+          <div class="chef-awards">
+            <span class="chef-award">★ James Beard</span>
+            <span class="chef-award">★ S.Pellegrino Top 50</span>
+          </div>
+        </div>
+      </div>
+      <div class="chef-card reveal d2">
+        <div class="chef-img">
+          <div class="chef-avatar">👩‍🍳</div>
+          <div class="chef-overlay"></div>
+        </div>
+        <div class="chef-info">
+          <div class="chef-name">Aiko Tanaka</div>
+          <div class="chef-role">Sous Chef · Japanese Cuisine</div>
+          <div class="chef-spec">Omakase specialist, trained at Sukiyabashi Jiro for 8 years. Master of seasonal umami and kaiseki.</div>
+          <div class="chef-awards">
+            <span class="chef-award">★ 2 Michelin Stars</span>
+          </div>
+        </div>
+      </div>
+      <div class="chef-card reveal d3">
+        <div class="chef-img">
+          <div class="chef-avatar">👨‍🍳</div>
+          <div class="chef-overlay"></div>
+        </div>
+        <div class="chef-info">
+          <div class="chef-name">Ravi Sharma</div>
+          <div class="chef-role">Chef de Partie · Indian</div>
+          <div class="chef-spec">Modern Indian gastronomy pioneer, re-imagining classical recipes with molecular precision and global technique.</div>
+          <div class="chef-awards">
+            <span class="chef-award">★ Asia's 50 Best</span>
+          </div>
+        </div>
+      </div>
+      <div class="chef-card reveal d4">
+        <div class="chef-img">
+          <div class="chef-avatar">👩‍🍳</div>
+          <div class="chef-overlay"></div>
+        </div>
+        <div class="chef-info">
+          <div class="chef-name">Sofia Ricci</div>
+          <div class="chef-role">Executive Pastry Chef</div>
+          <div class="chef-spec">Award-winning pastry artisan, trained at Le Cordon Bleu Paris &amp; Ladurée. Creator of AURUM's legendary soufflé.</div>
+          <div class="chef-awards">
+            <span class="chef-award">★ Pastry Chef of the Year</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── RESERVATION ───────────────────────────────────── -->
+<section id="reservation">
+  <div class="reservation-bg"></div>
+  <div class="reservation-inner">
+    <div class="reservation-header reveal">
+      <div class="section-label">Secure Your Evening</div>
+      <h2 class="section-title">Reserve a <em>Table</em></h2>
+      <p class="section-body" style="max-width:460px; margin:1rem auto 0;">We invite you to an evening of culinary excellence. Reservations are strongly recommended — typically fully booked 3–4 weeks in advance.</p>
+    </div>
+
+    <!-- Real-time availability checker -->
+    <div class="availability-checker reveal">
+      <div class="avail-check-title">Check Availability</div>
+      <div class="avail-check-row">
+        <input type="date" class="form-input" id="availDate" />
+        <select class="form-select" id="availGuests">
+          <option value="">Guests</option>
+          <option value="1">1</option><option value="2">2</option>
+          <option value="3">3</option><option value="4">4</option>
+          <option value="5">5</option><option value="6">6</option>
+        </select>
+        <button class="btn-primary btn-sm" id="checkAvailBtn"><span>Check</span></button>
+      </div>
+      <div id="availResult" class="avail-result"></div>
+    </div>
+
+    <div class="res-form-wrap reveal">
+      <form id="reservationForm" novalidate autocomplete="off">
+
+        <!-- Progress indicator -->
+        <div class="res-progress">
+          <div class="res-step active" id="step1ind"><span>1</span> Details</div>
+          <div class="res-step-line"></div>
+          <div class="res-step" id="step2ind"><span>2</span> Preferences</div>
+          <div class="res-step-line"></div>
+          <div class="res-step" id="step3ind"><span>3</span> Confirm</div>
+        </div>
+
+        <!-- STEP 1 -->
+        <div class="res-step-panel" id="resStep1">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="firstName">First Name *</label>
+              <input type="text" class="form-input" id="firstName" placeholder="Jean-Pierre" />
+              <div class="form-err" id="firstNameErr"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lastName">Last Name *</label>
+              <input type="text" class="form-input" id="lastName" placeholder="Moreau" />
+              <div class="form-err" id="lastNameErr"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address *</label>
+              <input type="email" class="form-input" id="email" placeholder="guest@example.com" />
+              <div class="form-err" id="emailErr"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number *</label>
+              <input type="tel" class="form-input" id="phone" placeholder="+91 98765 43210" />
+              <div class="form-err" id="phoneErr"></div>
+            </div>
+          </div>
+          <div class="form-nav">
+            <button type="button" class="btn-primary" id="step1Next"><span>Continue →</span></button>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="res-step-panel hidden" id="resStep2">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="resDate">Reservation Date *</label>
+              <input type="date" class="form-input" id="resDate" />
+              <div class="form-err" id="resDateErr"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="resTime">Preferred Time *</label>
+              <select class="form-select" id="resTime">
+                <option value="">Select a time</option>
+                <option value="18:00">6:00 PM</option>
+                <option value="18:30">6:30 PM</option>
+                <option value="19:00">7:00 PM</option>
+                <option value="19:30">7:30 PM</option>
+                <option value="20:00">8:00 PM</option>
+                <option value="20:30">8:30 PM</option>
+                <option value="21:00">9:00 PM</option>
+                <option value="21:30">9:30 PM</option>
+              </select>
+              <div class="form-err" id="resTimeErr"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="guests">Number of Guests *</label>
+              <select class="form-select" id="guests">
+                <option value="">Select guests</option>
+                <option value="1">1 Guest</option>
+                <option value="2">2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="5">5 Guests</option>
+                <option value="6">6 Guests</option>
+                <option value="7+">7+ Guests (Private Dining)</option>
+              </select>
+              <div class="form-err" id="guestsErr"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="occasion">Occasion</label>
+              <select class="form-select" id="occasion">
+                <option value="">Select occasion (optional)</option>
+                <option>Anniversary</option>
+                <option>Birthday Celebration</option>
+                <option>Business Dinner</option>
+                <option>Proposal</option>
+                <option>Family Gathering</option>
+                <option>Other</option>
+              </select>
+            </div>
+
+            <!-- Upsell add-ons -->
+            <div class="form-group full">
+              <label class="form-label">Enhance Your Experience</label>
+              <div class="addons-grid">
+                <label class="addon-item">
+                  <input type="checkbox" name="addon" value="flowers" id="addonFlowers" />
+                  <div class="addon-content">
+                    <div class="addon-icon">💐</div>
+                    <div class="addon-name">Fresh Flowers</div>
+                    <div class="addon-price">+₹1,500</div>
+                  </div>
+                </label>
+                <label class="addon-item">
+                  <input type="checkbox" name="addon" value="champagne" id="addonChampagne" />
+                  <div class="addon-content">
+                    <div class="addon-icon">🥂</div>
+                    <div class="addon-name">Welcome Champagne</div>
+                    <div class="addon-price">+₹3,500</div>
+                  </div>
+                </label>
+                <label class="addon-item">
+                  <input type="checkbox" name="addon" value="cake" id="addonCake" />
+                  <div class="addon-content">
+                    <div class="addon-icon">🎂</div>
+                    <div class="addon-name">Custom Petit Gâteau</div>
+                    <div class="addon-price">+₹2,500</div>
+                  </div>
+                </label>
+                <label class="addon-item">
+                  <input type="checkbox" name="addon" value="private" id="addonPrivate" />
+                  <div class="addon-content">
+                    <div class="addon-icon">🔒</div>
+                    <div class="addon-name">Private Room</div>
+                    <div class="addon-price">+₹12,000</div>
+                  </div>
+                </label>
+                <label class="addon-item">
+                  <input type="checkbox" name="addon" value="photography" id="addonPhoto" />
+                  <div class="addon-content">
+                    <div class="addon-icon">📸</div>
+                    <div class="addon-name">In-house Photography</div>
+                    <div class="addon-price">+₹5,000</div>
+                  </div>
+                </label>
+                <label class="addon-item">
+                  <input type="checkbox" name="addon" value="pairing" id="addonPairing" />
+                  <div class="addon-content">
+                    <div class="addon-icon">🍷</div>
+                    <div class="addon-name">Sommelier Pairing</div>
+                    <div class="addon-price">+₹9,500 pp</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Dietary requirements -->
+            <div class="form-group full">
+              <label class="form-label">Dietary Requirements</label>
+              <div class="dietary-check-grid">
+                <label class="diet-check-item"><input type="checkbox" name="dietary" value="vegetarian" /> Vegetarian</label>
+                <label class="diet-check-item"><input type="checkbox" name="dietary" value="vegan" /> Vegan</label>
+                <label class="diet-check-item"><input type="checkbox" name="dietary" value="gluten-free" /> Gluten Free</label>
+                <label class="diet-check-item"><input type="checkbox" name="dietary" value="nut-allergy" /> Nut Allergy</label>
+                <label class="diet-check-item"><input type="checkbox" name="dietary" value="dairy-free" /> Dairy Free</label>
+                <label class="diet-check-item"><input type="checkbox" name="dietary" value="halal" /> Halal</label>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="requests">Special Requests</label>
+              <textarea class="form-textarea" id="requests" placeholder="Any additional requests, seating preferences, wine wishes, or personalised arrangements…"></textarea>
+            </div>
+          </div>
+          <div class="form-nav" style="justify-content:space-between;">
+            <button type="button" class="btn-outline" id="step2Back"><span>← Back</span></button>
+            <button type="button" class="btn-primary" id="step2Next"><span>Review →</span></button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Review -->
+        <div class="res-step-panel hidden" id="resStep3">
+          <div class="review-box" id="reviewBox"></div>
+          <div class="form-nav" style="justify-content:space-between;margin-top:2rem;">
+            <button type="button" class="btn-outline" id="step3Back"><span>← Edit</span></button>
+            <button type="submit" class="btn-primary"><span>✦ Confirm Reservation</span></button>
+          </div>
+        </div>
+
+      </form>
+
+      <div id="formSuccess" class="hidden">
+        <div class="success-icon">✦</div>
+        <div class="success-title">Reservation Confirmed</div>
+        <div class="success-msg">Your reservation has been received. We look forward to welcoming you to AURUM.</div>
+        <div class="success-ref" id="successRef"></div>
+        <small style="font-size:.85rem; color:var(--muted); display:block; margin-top:.8rem;">A confirmation will be sent to your email within 24 hours.</small>
+      </div>
+
+      <!-- Waitlist prompt (shown if date is fully booked) -->
+      <div id="waitlistPrompt" class="hidden">
+        <div class="waitlist-box">
+          <div class="waitlist-icon">⏳</div>
+          <div class="waitlist-title">This date is fully booked</div>
+          <div class="waitlist-msg">Join our waitlist and we'll contact you if a table becomes available.</div>
+          <button class="btn-primary" id="joinWaitlistBtn" style="margin-top:1.5rem;"><span>Join Waitlist</span></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ──────────────────────────────────── -->
+<section id="testimonials">
+  <div class="testimonials-inner">
+    <div class="testimonials-header reveal">
+      <div class="section-label">Guest Experiences</div>
+      <h2 class="section-title">Words of <em>Praise</em></h2>
+    </div>
+    <div class="t-wrap reveal">
+      <div class="t-track" id="tTrack">
+        <div class="t-slide"><div class="t-card">
+          <div class="t-stars">★★★★★</div>
+          <p class="t-text">"AURUM is not merely a restaurant — it is a transcendent experience. Each course arrived like a revelation, and the service was the very definition of gracious hospitality."</p>
+          <div class="t-author"><div class="t-avatar">E</div><div><div class="t-name">Eleanor Whitmore</div><div class="t-role">Food Critic · The Times of India</div></div></div>
+        </div></div>
+        <div class="t-slide"><div class="t-card">
+          <div class="t-stars">★★★★★</div>
+          <p class="t-text">"I have dined at Noma, Per Se, and Eleven Madison Park. AURUM belongs in the same conversation. Chef Moreau's tasting menu is nothing short of spectacular."</p>
+          <div class="t-author"><div class="t-avatar">A</div><div><div class="t-name">Arjun Mehta</div><div class="t-role">Culinary Correspondent · Vogue India</div></div></div>
+        </div></div>
+        <div class="t-slide"><div class="t-card">
+          <div class="t-stars">★★★★★</div>
+          <p class="t-text">"We celebrated our 25th anniversary at AURUM and every single moment was perfect. The personalised menu, the rose petals, the sommelier who remembered our favourite Burgundy — extraordinary."</p>
+          <div class="t-author"><div class="t-avatar">P</div><div><div class="t-name">Priya &amp; Rohan Kapoor</div><div class="t-role">Loyal Guests since 2012</div></div></div>
+        </div></div>
+        <div class="t-slide"><div class="t-card">
+          <div class="t-stars">★★★★★</div>
+          <p class="t-text">"The Wagyu was the finest I have tasted outside of Japan. Chef Tanaka's seafood course was a masterclass. AURUM has earned every one of its three stars."</p>
+          <div class="t-author"><div class="t-avatar">K</div><div><div class="t-name">Kenji Watanabe</div><div class="t-role">Restaurant Critic · Nikkei Asia</div></div></div>
+        </div></div>
+      </div>
+    </div>
+    <div class="t-controls">
+      <button class="t-btn" id="tPrev" aria-label="Previous">←</button>
+      <button class="t-btn" id="tNext" aria-label="Next">→</button>
+    </div>
+    <div class="t-dots" id="tDots">
+      <div class="t-dot active"></div>
+      <div class="t-dot"></div>
+      <div class="t-dot"></div>
+      <div class="t-dot"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CONTACT ───────────────────────────────────────── -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="reveal-left">
+      <div class="section-label">Find Us</div>
+      <h2 class="section-title">Visit <em>AURUM</em></h2>
+      <div class="gold-line"></div>
+      <p class="section-body">Nestled in the heart of Mumbai's luxury quarter. Valet parking available. Dress code: Smart Casual to Formal.</p>
+      <div class="contact-details">
+        <div class="c-item"><div class="c-icon">📍</div><div><div class="c-lbl">Address</div><div class="c-val">12 Golden Mile, Nariman Point<br>Mumbai, Maharashtra 400 021</div></div></div>
+        <div class="c-item"><div class="c-icon">📞</div><div><div class="c-lbl">Reservations</div><div class="c-val">+91 22 4000 8888<br>reservations@aurum.restaurant</div></div></div>
+        <div class="c-item"><div class="c-icon">🕐</div><div><div class="c-lbl">Dining Hours</div><div class="c-val">Tuesday – Sunday<br>6:00 PM – 11:30 PM<br><span style="color:var(--gold); font-size:.85rem;">Closed Mondays · Private Events Available</span></div></div></div>
+        <div class="c-item"><div class="c-icon">🅿️</div><div><div class="c-lbl">Parking</div><div class="c-val">Complimentary valet parking<br>for all dining guests</div></div></div>
+      </div>
+    </div>
+    <div class="map-wrap reveal-right">
+      <div class="map-grid"></div>
+      <svg class="map-streets" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+        <line x1="0" y1="100" x2="400" y2="100" stroke="#c9a84c" stroke-width="0.5"/>
+        <line x1="0" y1="200" x2="400" y2="200" stroke="#c9a84c" stroke-width="0.5"/>
+        <line x1="80"  y1="0" x2="80"  y2="300" stroke="#c9a84c" stroke-width="0.5"/>
+        <line x1="200" y1="0" x2="200" y2="300" stroke="#c9a84c" stroke-width="0.5"/>
+        <line x1="320" y1="0" x2="320" y2="300" stroke="#c9a84c" stroke-width="0.5"/>
+        <line x1="0"   y1="150" x2="400" y2="150" stroke="#c9a84c" stroke-width="0.3" opacity="0.4"/>
+        <line x1="50"  y1="0" x2="250" y2="300" stroke="#c9a84c" stroke-width="0.3" opacity="0.3"/>
+      </svg>
+      <div class="map-pin">
+        <div class="map-dot"></div>
+        <div class="map-label">AURUM — Nariman Point, Mumbai</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo">AURUM</div>
+        <p class="footer-tagline">"To dine at AURUM is to participate in something ancient and alive — the ritual of gathering, of nourishment, of joy shared across a beautifully laid table."</p>
+        <div class="footer-socials">
+          <a href="#" class="social-btn" aria-label="Instagram">IG</a>
+          <a href="#" class="social-btn" aria-label="Twitter/X">𝕏</a>
+          <a href="#" class="social-btn" aria-label="Facebook">FB</a>
+          <a href="#" class="social-btn" aria-label="YouTube">YT</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Navigate</div>
+        <ul class="footer-links">
+          <li><a href="#about">Our Story</a></li>
+          <li><a href="#menu">The Menu</a></li>
+          <li><a href="#chefs">Our Chefs</a></li>
+          <li><a href="#testimonials">Reviews</a></li>
+          <li><a href="#reservation">Reserve a Table</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Experiences</div>
+        <ul class="footer-links">
+          <li><a href="#">9-Course Tasting Menu</a></li>
+          <li><a href="#">Private Dining Room</a></li>
+          <li><a href="#">Chef's Table (6 seats)</a></li>
+          <li><a href="#">Wine Cellar Tours</a></li>
+          <li><a href="#">Cooking Masterclasses</a></li>
+          <li><a href="#">Corporate Events</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Contact</div>
+        <ul class="footer-links">
+          <li><a href="tel:+912240008888">+91 22 4000 8888</a></li>
+          <li><a href="mailto:reservations@aurum.restaurant">reservations@aurum.restaurant</a></li>
+          <li><a href="#">12 Golden Mile, Mumbai</a></li>
+          <li><a href="#">Tue – Sun: 6 PM – 11:30 PM</a></li>
+          <li><a href="#">Valet Parking Available</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 <em>AURUM Fine Dining</em>. All rights reserved. Three Michelin Stars since 2014.</div>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Accessibility</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
